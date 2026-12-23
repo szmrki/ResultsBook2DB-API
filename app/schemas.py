@@ -250,7 +250,7 @@ class StoneResponse(ORMBase):
     distance_from_center: float | None
     inhouse: int | None
     insheet: int | None
-    # md / four とも保持（未対応の大会分は NULL）
+    # md / four とも保持（md の WMDCC2016 は全行、ほかは記録漏れの行だけ NULL）
     shot_order: int | None
 
 

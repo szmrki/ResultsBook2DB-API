@@ -15,7 +15,7 @@ DBの各テーブルをPythonクラスとして表現する。
 md DB / four DB は同じ8テーブル構成を共有。
 DB 間で列が異なるカラム（片方のみ保持、他方は NULL）:
     - ends.is_power_play  … md のみ使用
-    - stones.shot_order   … md / four とも保持（未対応の大会のみ NULL）
+    - stones.shot_order   … md / four とも保持（WMDCC2016 は全行、ほかは記録漏れの行だけ NULL）
     - rosters.gender      … md のみ
     - rosters.position / is_skip / is_vice … four のみ
 
@@ -239,7 +239,8 @@ class Stone(Base):
         shot_order: このストーンが何投目に投げられたかを示す投球順。
             盤面に残る各ストーンの由来投球を保持する。
             md の 0 は事前配置ストーン（投球された石ではない）。
-            md / four とも保持する。ただし未対応の大会分は NULL（把握済み）。
+            md / four とも保持する。ただし md の WMDCC2016 は全行が NULL、
+            ほかの大会でも記録漏れの行は NULL（把握済み）。
         shot: 対応投球オブジェクト（relationship）
     """
 
@@ -255,7 +256,7 @@ class Stone(Base):
     distance_from_center = Column(Float)
     inhouse = Column(Integer)
     insheet = Column(Integer)
-    # md / four とも保持するが、未対応の大会分は値が NULL になる（nullable のまま）
+    # md / four とも保持するが、WMDCC2016（md）の全行と記録漏れの行は NULL になる（nullable のまま）
     shot_order = Column(Integer)
 
     shot: Mapped["Shot"] = relationship("Shot", back_populates="stones")
