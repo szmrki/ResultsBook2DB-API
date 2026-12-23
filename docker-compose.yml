@@ -3,6 +3,9 @@ services:
   api:
     build: . # このディレクトリの Dockerfile を使ってイメージをビルド
     container_name: rb2db-api # コンテナの名前（docker ps で表示される）
+    restart: unless-stopped
+      # サーバーや Docker が再起動したとき、またはプロセスが落ちたときに自動で起動し直す。
+      # docker compose stop で手動停止した場合は、止まったままになる。
     ports:
       - "127.0.0.1:8000:8000"
         # サーバーの localhost のみに公開する。
@@ -32,6 +35,9 @@ services:
   mcp:
     build: . # api と同じ Dockerfile / イメージ
     container_name: rb2db-mcp
+    restart: unless-stopped
+      # サーバーや Docker が再起動したとき、またはプロセスが落ちたときに自動で起動し直す。
+      # docker compose stop で手動停止した場合は、止まったままになる。
     ports:
       - "127.0.0.1:8100:8100"
         # api と同様、サーバーの localhost のみに公開する。
@@ -94,6 +100,9 @@ services:
   db:
     image: postgres:18 # DockerHub の公式 PostgreSQL 18 イメージを使用
     container_name: rb2db-pg
+    restart: unless-stopped
+      # サーバーや Docker が再起動したとき、またはプロセスが落ちたときに自動で起動し直す。
+      # docker compose stop で手動停止した場合は、止まったままになる。
     environment:
       POSTGRES_USER: ${POSTGRES_USER} # DBユーザー名
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} # DBパスワード
