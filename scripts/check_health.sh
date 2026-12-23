@@ -6,9 +6,13 @@
 # 使い方:
 #   ./scripts/check_health.sh
 #
-# cron の登録例（crontab -e で追記。5分ごとに実行し、出力をログに残す）:
-#   */5 * * * * /path/to/rb2db-api/scripts/check_health.sh >> $HOME/.local/state/rb2db/health.log 2>&1
-#   （ログの置き場所は状態ファイルと同じ。先に mkdir -p ~/.local/state/rb2db で作っておく）
+# cron の登録例（crontab -e で追記。5分ごとに実行する）:
+#   */5 * * * * cd <プロジェクトルートの絶対パス> && ./scripts/check_health.sh
+#   cron はホームディレクトリで動くため、cd の行き先だけは絶対パスで書く（ルートで pwd を実行すると分かる）
+#
+# 作成するファイル（どちらもリポジトリ内の logs/ に置く。Git 管理外）:
+#   logs/health.log    cron で実行したときの出力（状態の変化とエラーだけ）
+#   logs/health.state  前回の状態
 #
 # 通知先（.env に書く）:
 #   SLACK_ALERT_WEBHOOK_URL  障害通知用。未設定なら SLACK_WEBHOOK_URL を使う
@@ -25,10 +29,16 @@ TIMEOUT=10       # 1回の確認で応答を待つ上限（秒）
 # cron はホームディレクトリで動くため、スクリプトの場所を基準にリポジトリ直下へ移動する
 cd "$(dirname "$0")/.." || exit 1
 
+# ログと状態ファイルの置き場所（なければ作る）
+mkdir -p logs || exit 1
+LOG_FILE="logs/health.log"
 # 前回の結果を残すファイル。前回と比べて「変化したときだけ」通知するために使う
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/rb2db"
-STATE_FILE="$STATE_DIR/health"
-mkdir -p "$STATE_DIR" || exit 1
+STATE_FILE="logs/health.state"
+
+# 手動で実行したときは画面に、cron で実行したときはログファイルに出力する。
+# [ -t 1 ] は「出力先が端末（画面）か」の判定。cron には画面がないので偽になる。
+# exec で切り替えると、これ以降の出力とエラーがすべてログファイルに追記される。
+[ -t 1 ] || exec >> "$LOG_FILE" 2>&1
 
 # ── .env の読み込み ──────────────────────────────────────────────
 if [ ! -f ".env" ]; then
