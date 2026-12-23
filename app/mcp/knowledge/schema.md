@@ -34,6 +34,10 @@ events  →  games  →  ends  →  shots  →  stones
 | location | STRING | 開催地。例 Aberdeen, Scotland。NULL あり |
 | venue | STRING | 会場名。例 Curl Aberdeen。NULL あり |
 
+**`shots` / `stones` が一部の試合にしか無い大会がある。** 試合結果とエンドの得点は全大会にあるが、
+投球の記録は、ジュニア（WJCC）の多くの大会、ECC2015、OQE2021、WMDCC2016 / 2018 / 2019 では一部の試合に限られる。
+投球やストーンを集計する前に、対象の大会を SQL 上の注意点 §12「大会ごとの収録範囲」で確かめる。
+
 ## games テーブル（試合）
 
 `team_red` / `team_yellow` はストーンの色に対応する。
@@ -171,7 +175,7 @@ md の `shots.number = 0` に紐づく行だけは、投球後ではなくエン
 | distance_from_center | FLOAT | ハウス中心からの距離（メートル） |
 | inhouse | INTEGER | ハウス内フラグ（1=内, 0=外） |
 | insheet | INTEGER | シート内フラグ（1=内, 0=外） |
-| shot_order | INTEGER | そのストーンが何投目由来か。md の `0` は事前配置ストーン |
+| shot_order | INTEGER | そのストーンが何投目に投げられたものか。md の `0` は事前配置ストーン。NULL と異常値（負値）あり（SQL 上の注意点 §2） |
 
 ## lsds テーブル（Last Stone Draw）
 
@@ -223,9 +227,10 @@ md / four でカラム構成が異なり、片方のみ保持で他方は NULL�
 |---|---|---|
 | カテゴリ | MD のみ | Men / Women / Junior Men / Junior Women |
 | ends.is_power_play | あり | NULL |
-| stones.shot_order | あり。未対応の大会のみ NULL | あり。未対応の大会のみ NULL |
+| stones.shot_order | あり。WMDCC2016 は全行 NULL。ほかは一部の行だけ NULL（記録漏れ） | あり。一部の行だけ NULL（記録漏れ） |
 | shots.number | 0〜10（`0` は事前配置ストーン） | 1〜16 |
 | rosters.gender | あり | NULL |
 | rosters.position / is_skip / is_vice | NULL | あり |
 | shots データ充実度 | ほぼ全投球に type・選手名あり（`number = 0` の行を除く） | ほぼ全投球に type・選手名あり |
+| shots がある試合 | 1,005 / 1,452 試合（69%） | 3,950 / 4,619 試合（86%） |
 | 収録規模 | 14大会 / 1,452試合 / 座標約44.7万行 | 85大会 / 4,619試合 / 座標約236万行 |
