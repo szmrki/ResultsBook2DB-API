@@ -7,7 +7,8 @@
 #   ./scripts/check_health.sh
 #
 # cron の登録例（crontab -e で追記。5分ごとに実行し、出力をログに残す）:
-#   */5 * * * * /path/to/rb2db-api/scripts/check_health.sh >> $HOME/rb2db_health.log 2>&1
+#   */5 * * * * /path/to/rb2db-api/scripts/check_health.sh >> $HOME/.local/state/rb2db/health.log 2>&1
+#   （ログの置き場所は状態ファイルと同じ。先に mkdir -p ~/.local/state/rb2db で作っておく）
 #
 # 通知先（.env に書く）:
 #   SLACK_ALERT_WEBHOOK_URL  障害通知用。未設定なら SLACK_WEBHOOK_URL を使う
